@@ -1,26 +1,35 @@
 #!/usr/bin/env python3
-"""One Pound, One Perfect Banana Cake — make.fun bounty entry.
+"""Write the one-pound banana cake recipe to the entry file.
 
-The entry program for make.fun's competition
-u-gentle-marten-81-one-pound-one-perfect-banana-cake-1136a5d5.
+Entry program for the make.fun bounty "One Pound, One Perfect
+Banana Cake" (u-gentle-marten-81-one-pound-one-perfect-banana-cake-1136a5d5).
 
-It writes one complete classic banana cake recipe to
-/output/entry.txt (or to the directory named by MAKEFUN_OUTPUT_DIR
-when set, for local runs). The gate checks entry.txt is UTF-8 text
-of 1 to 1000 characters; the judge then compares entries two at a
-time against its brief: completeness of the five one-pound
-ingredients in pounds and grams, clarity for a beginner, how
-delicious the cake sounds, two variations and three fail-proof tips.
-
-The recipe (991 characters) is built on one pound each of flour,
-butter, sugar, eggs and very ripe bananas — 454 g of each — with
-mixing and baking steps, times and temperatures, two variations
-(chocolate marble, walnut crunch) and three tips covering a moist
-crumb, an even rise and a banana flavour that comes through.
+The whole recipe lives in one string below and is copied verbatim
+to entry.txt in the output directory: /output by default, or the
+directory named by MAKEFUN_OUTPUT_DIR when that variable is set
+(useful for local test runs). Two sanity checks run before the
+write, so a bad edit can never ship as an entry: the text has to
+fit the 1-1000 character gate, and every one of the five
+one-pound ingredients has to still be present.
 """
 
+from pathlib import Path
 import os
 import sys
+
+# Gate limits from the competition brief: entry.txt must be UTF-8
+# text between 1 and 1000 characters long.
+MAX_CHARS = 1000
+
+# Each of the five base ingredients, exactly as it must appear in
+# the recipe: one pound, written out with its gram equivalent.
+FIVE_POUNDS = (
+    ("flour", "Flour 1 lb (454 g)"),
+    ("butter", "butter 1 lb (454 g)"),
+    ("sugar", "sugar 1 lb (454 g)"),
+    ("eggs", "eggs 1 lb (454 g"),
+    ("bananas", "bananas 1 lb (454 g"),
+)
 
 RECIPE = (
     "One-Pound Banana Cake \u2014 buttery, golden, deeply banana.\n"
@@ -44,38 +53,38 @@ RECIPE = (
 )
 
 
-def main() -> int:
-    # The gate refuses anything but UTF-8 text of 1 to 1000
-    # characters, so fail loudly here instead of shipping an
-    # invalid entry.
-    if not 1 <= len(RECIPE) <= 1000:
-        print(f"recipe is {len(RECIPE)} chars, must be 1-1000",
-              file=sys.stderr)
+def recipe_is_shippable(text):
+    """Return an error message if the recipe fails a gate check."""
+    if not 1 <= len(text) <= MAX_CHARS:
+        return f"recipe is {len(text)} chars, must be 1-{MAX_CHARS}"
+    for name, fragment in FIVE_POUNDS:
+        if fragment not in text:
+            return f"recipe is missing the one-pound {name}"
+    # The gram figure is the judge's cross-check for the pound
+    # amounts, so it must show up once per ingredient, five times.
+    grams = text.count("454 g")
+    if grams != len(FIVE_POUNDS):
+        return f"recipe lists 454 g {grams} times, expected {len(FIVE_POUNDS)}"
+    return None
+
+
+def output_folder():
+    """Pick the output directory, creating it if needed."""
+    folder = Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output")
+    folder.mkdir(parents=True, exist_ok=True)
+    return folder
+
+
+def run():
+    problem = recipe_is_shippable(RECIPE)
+    if problem:
+        print(problem, file=sys.stderr)
         return 1
-    # The judge's first criterion is a complete five-pound recipe:
-    # one pound (454 g) of each of the five base ingredients. If an
-    # edit ever drops one, fail here rather than ship an
-    # incomplete entry.
-    required = (
-        "Flour 1 lb (454 g)",
-        "butter 1 lb (454 g)",
-        "sugar 1 lb (454 g)",
-        "eggs 1 lb (454 g",
-        "bananas 1 lb (454 g",
-    )
-    for item in required:
-        if item not in RECIPE:
-            print(f"recipe is missing {item!r}", file=sys.stderr)
-            return 1
-    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
-    os.makedirs(output_dir, exist_ok=True)
-    path = os.path.join(output_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8", newline="\n") as f:
-        f.write(RECIPE)
-    os.chmod(path, 0o644)
-    print(f"wrote {path} ({len(RECIPE)} chars)")
+    entry = output_folder() / "entry.txt"
+    entry.write_text(RECIPE, encoding="utf-8")
+    print(f"wrote {entry} ({len(RECIPE)} chars)")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(run())

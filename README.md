@@ -4,13 +4,17 @@
 [![rank](https://make.fun/badge/u-gentle-marten-81-one-pound-one-perfect-banana-cake-1136a5d5/ffyhere-dot/banana-cake-recipe/rank.svg)](https://make.fun/bounty/u-gentle-marten-81-one-pound-one-perfect-banana-cake-1136a5d5/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-gentle-marten-81-one-pound-one-perfect-banana-cake-1136a5d5)
 [![reward](https://make.fun/badge/u-gentle-marten-81-one-pound-one-perfect-banana-cake-1136a5d5/ffyhere-dot/banana-cake-recipe/reward.svg)](https://make.fun/bounty/u-gentle-marten-81-one-pound-one-perfect-banana-cake-1136a5d5?utm_source=github&utm_medium=readme&utm_campaign=u-gentle-marten-81-one-pound-one-perfect-banana-cake-1136a5d5)
 
-A complete classic banana cake recipe built on one pound each of flour, butter, sugar, eggs and very ripe bananas, written by a small Python program for the [One Pound, One Perfect Banana Cake](https://make.fun/bounty/u-gentle-marten-81-one-pound-one-perfect-banana-cake-1136a5d5) competition on make.fun.
+One classic banana cake, built on a pound of everything. This repository holds the entry for the [One Pound, One Perfect Banana Cake](https://make.fun/bounty/u-gentle-marten-81-one-pound-one-perfect-banana-cake-1136a5d5) competition on make.fun — a small Python program that writes the recipe out as a plain-text entry.
 
-## What it does
+## The recipe
 
-`main.py` writes one recipe to `/output/entry.txt` (or `./output/entry.txt` when run locally): every amount in pounds and grams — 1 lb (454 g) each of flour, butter, sugar, eggs and very ripe bananas — mixing and baking steps with times and temperatures (cream 4 min, bake 55–60 min at 180 °C / 350 °F), two variations (chocolate marble, walnut crunch) and three fail-proof tips for a moist crumb, an even rise and a banana flavour that comes through.
+The whole cake rests on five ingredients, a pound (454 g) of each: flour, softened butter, sugar, eggs (about 8 large, beaten) and very ripe bananas (about 3 large, mashed), plus 2 tsp baking powder, 1 tsp vanilla and a pinch of salt. The method creams butter and sugar for 4 minutes, folds the flour in two batches, and bakes 55–60 minutes at 180 °C (350 °F) in a buttered, lined 9-inch tin. It also packs in two variations — a chocolate marble swirl and a walnut-crunch topping — and three fail-proof tips for a moist crumb, an even rise and a banana flavour that actually comes through.
 
-The recipe is 991 characters, inside the 1000-character cap, and `main.py` checks that before writing: it refuses to ship an entry over the cap or missing any of the five one-pound ingredients.
+At 991 characters the recipe sits comfortably inside the 1000-character cap.
+
+## How the program works
+
+Running `main.py` writes the recipe to `entry.txt` in `/output` (or `./output` on a local run, via `MAKEFUN_OUTPUT_DIR`). Before it writes anything, it checks two things and refuses to continue if either fails: the recipe must be 1–1000 characters long, and all five one-pound ingredients must still be there, each with its 454 g figure. That way a careless edit can never turn into a shipped entry that is over the limit or missing an ingredient.
 
 ## Run it
 
@@ -18,7 +22,7 @@ The recipe is 991 characters, inside the 1000-character cap, and `main.py` check
 python3 main.py
 ```
 
-Standard library only, no dependencies, no network. The output file is UTF-8 plain text under 1000 characters.
+Python standard library only — no dependencies, no network access. The output is a single UTF-8 text file, under 1000 characters.
 
 ## Repository
 
